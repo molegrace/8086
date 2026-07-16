@@ -1,0 +1,60 @@
+.MODEL SMALL
+.STACK 100H
+
+; 8255 port addresses
+PORT_A EQU 00H
+CTRL   EQU 06H
+
+.DATA
+; Full-step sequence for a 4-phase stepper motor.
+; Each value energizes a different pair of coils.
+STEP_SEQUENCE DB 09H, 0CH, 06H, 03H
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    ; Mode 0, all 8255 ports configured as output.
+    MOV DX, CTRL
+    MOV AL, 80H
+    OUT DX, AL
+
+ROTATE_CONTINUOUSLY:
+    LEA SI, STEP_SEQUENCE
+    MOV CX, LENGTHOF STEP_SEQUENCE
+
+OUTPUT_NEXT_STEP:
+    MOV AL, [SI]
+    MOV DX, PORT_A
+    OUT DX, AL
+
+    CALL STEP_DELAY
+
+    INC SI
+    LOOP OUTPUT_NEXT_STEP
+
+    JMP ROTATE_CONTINUOUSLY
+MAIN ENDP
+
+STEP_DELAY PROC
+    PUSH BX
+    PUSH CX
+
+    MOV BX, 20
+
+DELAY_PASS:
+    MOV CX, 0FFFFH
+
+WAIT_FOR_COUNTER:
+    LOOP WAIT_FOR_COUNTER
+
+    DEC BX
+    JNZ DELAY_PASS
+
+    POP CX
+    POP BX
+    RET
+STEP_DELAY ENDP
+
+END MAIN

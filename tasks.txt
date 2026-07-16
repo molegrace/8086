@@ -1,0 +1,6 @@
+Use 8086 to write a program to control:
+
+1. Stepper motor
+2. Elevator
+3. Traffic light
+4. Thermometer
